@@ -44,7 +44,6 @@ jobs:
           yes | $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK --licenses > /dev/null || true
           $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK \
             "platform-tools" "platforms;android-33" "build-tools;33.0.2"
-          # Buildozer'ın eski yol beklentisi için
           mkdir -p $SDK/tools/bin
           ln -sf $SDK/cmdline-tools/latest/bin/sdkmanager $SDK/tools/bin/sdkmanager
 
@@ -57,7 +56,24 @@ jobs:
           key: buildozer-${{ hashFiles('buildozer.spec') }}
 
       - name: APK derle
-        run: buildozer -v android debug
+        run: |
+          set -o pipefail
+          buildozer -v android debug 2>&1 | tee build.log
+
+      - name: HATA ÖZETİ
+        if: failure()
+        run: |
+          echo "=== Recipe/paket hataları ==="
+          grep -nE "Traceback|ModuleNotFoundError|ERROR:|FAILED|fatal error|CMake Error|Error [0-9]|No such file|not found" build.log | grep -v "unsupported option" | head -30
+          echo "=== Son 60 anlamlı satır (ENV hariç) ==="
+          grep -v "^# " build.log | tail -60
+
+      - name: Log yükle
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
 
       - name: APK yükle
         uses: actions/upload-artifact@v4
