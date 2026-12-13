@@ -63,10 +63,11 @@ jobs:
       - name: HATA ÖZETİ
         if: failure()
         run: |
-          echo "=== Recipe/paket hataları ==="
-          grep -nE "Traceback|ModuleNotFoundError|ERROR:|FAILED|fatal error|CMake Error|Error [0-9]|No such file|not found" build.log | grep -v "unsupported option" | head -30
-          echo "=== Son 60 anlamlı satır (ENV hariç) ==="
-          grep -v "^# " build.log | tail -60
+          echo "=== TRACEBACK ÇEVRESİ ==="
+          N=$(grep -n "Traceback" build.log | head -1 | cut -d: -f1)
+          if [ -n "$N" ]; then sed -n "$((N-15)),$((N+35))p" build.log; fi
+          echo "=== SON 40 SATIR (ENV hariç) ==="
+          grep -v "^# " build.log | tail -40
 
       - name: Log yükle
         if: failure()
