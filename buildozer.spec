@@ -18,11 +18,10 @@ android.api = 33
 android.minapi = 24
 android.ndk = 25b
 android.accept_sdk_license = True
-# pandas/numpy derlemesi uzun sürdüğü için tek mimari
 android.archs = arm64-v8a
 android.allow_backup = True
 
-p4a.branch = develop
+p4a.branch = v2024.01.21
 
 [buildozer]
 log_level = 2
